@@ -1,27 +1,18 @@
 {
-    "functions": {
-          "api/generate.mjs": {
-                  "maxDuration": 60
-          },
-          "api/extract.mjs": {
-                  "maxDuration": 60
-          }
-    },
-    "rewrites": [
-          { "source": "/privacy.html", "destination": "/privacy.html" },
-          { "source": "/terms.html", "destination": "/terms.html" },
-          { "source": "/refund.html", "destination": "/refund.html" },
-          { "source": "/ownership.html", "destination": "/ownership.html" },
-          { "source": "/api/(.*)", "destination": "/api/$1" },
-          { "source": "/(.*)", "destination": "/index.html" }
-    ],
-    "headers": [
-          {
-                  "source": "/(.*)",
-                  "headers": [
-                            { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-                            { "key": "X-Content-Type-Options", "value": "nosniff" }
-                  ]
-          }
-    ]
+  "rewrites": [
+    { "source": "/((?!api/|.*\\.[a-zA-Z0-9]+$).*)", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/generate.js": { "maxDuration": 60 }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
 }
