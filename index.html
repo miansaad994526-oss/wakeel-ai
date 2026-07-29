@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Generate court-ready Pakistani legal documents — plaints, writ petitions, bail applications, criminal complaints and legal opinions — in authentic court formats. Built for advocates.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PleaderAI">
+<meta property="og:title" content="PleaderAI — Pakistan's Legal Intelligence Platform">
+<meta property="og:description" content="Court-ready Pakistani legal documents — plaints, writ petitions, bail applications, criminal complaints and legal opinions — drafted in minutes, in authentic filing format.">
+<meta property="og:url" content="https://www.pleaderai.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="PleaderAI — Pakistan's Legal Intelligence Platform">
+<meta name="twitter:description" content="Court-ready Pakistani legal documents drafted in minutes — built for advocates.">
+<link rel="canonical" href="https://www.pleaderai.com/">
 <title>PleaderAI — Pakistan's Legal Intelligence Platform</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,9 +53,10 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple
 ════════════════════════════ */
 #auth-screen{
   position:fixed;inset:0;background:var(--green);
-  display:flex;align-items:flex-start;justify-content:center;
+  display:none;align-items:flex-start;justify-content:center;
   z-index:9000;overflow-y:auto;padding:24px 16px;
 }
+#auth-screen.visible{display:flex;}
 .auth-box{
   background:#fff;border-radius:16px;width:min(420px,100%);
   box-shadow:var(--sh3);animation:slideUp .4s ease;
@@ -124,6 +134,140 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple
 }
 .auth-btn-google:active{transform:scale(.99);}
 .auth-btn-google.loading{opacity:.6;cursor:not-allowed;pointer-events:none;}
+
+/* ════════════════════════════
+   LANDING PAGE (marketing homepage)
+════════════════════════════ */
+#landing-page{position:fixed;inset:0;z-index:7000;background:var(--bg);overflow-y:auto;overflow-x:hidden;}
+#landing-page section{padding:88px 24px;}
+.lp-wrap{max-width:1160px;margin:0 auto;}
+
+.lp-nav{position:sticky;top:0;z-index:10;background:rgba(245,242,235,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.lp-nav-inner{max-width:1160px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.lp-logo{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:var(--green);letter-spacing:.3px;cursor:pointer;}
+.lp-logo span{color:var(--gold);}
+.lp-nav-links{display:flex;align-items:center;gap:28px;}
+.lp-nav-links a{color:var(--text2);text-decoration:none;font-size:13.5px;font-weight:500;cursor:pointer;transition:color .15s;}
+.lp-nav-links a:hover{color:var(--green3);}
+.lp-nav-actions{display:flex;align-items:center;gap:10px;}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;font-family:'Inter',system-ui,-apple-system,sans-serif;}
+.lp-btn-ghost{background:transparent;color:var(--green);border:1.5px solid var(--border2);}
+.lp-btn-ghost:hover{border-color:var(--green3);color:var(--green3);}
+.lp-btn-solid{background:var(--green);color:#fff;box-shadow:var(--sh1);}
+.lp-btn-solid:hover{background:var(--green2);box-shadow:var(--sh2);transform:translateY(-1px);}
+.lp-btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 4px 16px rgba(176,125,42,.3);}
+.lp-btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(176,125,42,.4);}
+.lp-btn-lg{padding:14px 28px;font-size:15px;}
+
+.lp-hero{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);padding:72px 24px 100px;}
+.lp-hero-inner{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;}
+.lp-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--gold-bg);color:var(--gold);padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;letter-spacing:.4px;margin-bottom:22px;border:1px solid rgba(176,125,42,.25);}
+.lp-hero h1{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:44px;line-height:1.14;color:var(--green);letter-spacing:-.5px;margin-bottom:20px;}
+.lp-hero h1 span{color:var(--gold);font-style:italic;}
+.lp-hero-sub{font-size:16.5px;line-height:1.7;color:var(--text2);max-width:520px;margin-bottom:32px;}
+.lp-hero-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.lp-hero-note{font-size:12.5px;color:var(--muted);}
+.lp-hero-note b{color:var(--text2);}
+
+.lp-mock{position:relative;}
+.lp-mock-card{background:#fff;border-radius:14px;box-shadow:var(--sh3);border:1px solid var(--border);overflow:hidden;transform:rotate(1.2deg);}
+.lp-mock-bar{background:var(--surface2);padding:10px 16px;display:flex;gap:6px;border-bottom:1px solid var(--border);}
+.lp-mock-dot{width:9px;height:9px;border-radius:50%;background:var(--border2);}
+.lp-mock-doc{padding:28px 30px;}
+.lp-mock-doc .lp-mock-title{font-family:'Playfair Display',Georgia,serif;text-align:center;font-weight:700;font-size:15px;color:var(--green);margin-bottom:4px;}
+.lp-mock-doc .lp-mock-sub{text-align:center;font-size:10.5px;color:var(--muted);margin-bottom:18px;text-transform:uppercase;letter-spacing:.6px;}
+.lp-mock-line{height:8px;background:var(--bg2);border-radius:3px;margin-bottom:9px;}
+.lp-mock-badge{position:absolute;bottom:-16px;left:-16px;background:var(--green);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:var(--sh2);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.lp-mock-badge b{color:var(--gold3);}
+.lp-mock-float{position:absolute;top:-14px;right:12px;background:#fff;border:1px solid var(--border);padding:10px 14px;border-radius:10px;box-shadow:var(--sh2);font-size:11.5px;font-weight:600;color:var(--green3);display:flex;align-items:center;gap:6px;}
+
+.lp-pills{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface);padding:28px 24px;}
+.lp-pills-inner{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 34px;}
+.lp-pill{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--text2);}
+.lp-pill .lp-pill-ico{font-size:16px;}
+
+.lp-sec-head{text-align:center;max-width:640px;margin:0 auto 52px;}
+.lp-eyebrow-alt{font-size:12px;font-weight:700;color:var(--green3);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px;}
+.lp-sec-head h2{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:700;color:var(--green);margin-bottom:14px;letter-spacing:-.3px;}
+.lp-sec-head p{font-size:15.5px;color:var(--muted);line-height:1.7;}
+
+.lp-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.lp-why-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px 28px;transition:transform .2s,box-shadow .2s;}
+.lp-why-card:hover{transform:translateY(-4px);box-shadow:var(--sh2);}
+.lp-why-ico{width:48px;height:48px;border-radius:12px;background:var(--gold-bg);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px;}
+.lp-why-card h3{font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:600;color:var(--green);margin-bottom:10px;}
+.lp-why-card p{font-size:14px;color:var(--muted);line-height:1.65;}
+
+.lp-tools-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+.lp-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 16px;text-align:center;transition:transform .2s,border-color .2s,box-shadow .2s;}
+.lp-tool-card:hover{transform:translateY(-3px);border-color:var(--gold2);box-shadow:var(--sh1);}
+.lp-tool-ico{font-size:26px;margin-bottom:10px;}
+.lp-tool-card h4{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.4;}
+
+.lp-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+.lp-step-num{width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--gold3);font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.lp-step h4{font-size:15px;font-weight:600;color:var(--green);margin-bottom:8px;}
+.lp-step p{font-size:13.5px;color:var(--muted);line-height:1.6;}
+
+.lp-compliance{background:var(--green);background-image:linear-gradient(135deg,var(--green) 0%,#0e2118 100%);color:#fff;}
+.lp-compliance .lp-eyebrow-alt{color:var(--gold3);}
+.lp-compliance .lp-sec-head h2{color:#fff;}
+.lp-compliance .lp-sec-head p{color:rgba(255,255,255,.65);}
+.lp-comp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.lp-comp-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:22px 24px;display:flex;gap:16px;}
+.lp-comp-item .lp-comp-check{width:26px;height:26px;border-radius:50%;background:var(--gold2);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.lp-comp-item h4{font-size:14.5px;font-weight:600;margin-bottom:6px;color:#fff;}
+.lp-comp-item p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;}
+
+.lp-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch;}
+.lp-price-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;position:relative;}
+.lp-price-card.featured{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(201,146,47,.12),var(--sh2);}
+.lp-price-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold2);color:#fff;font-size:11px;font-weight:700;padding:5px 14px;border-radius:100px;letter-spacing:.4px;}
+.lp-price-card h3{font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:600;color:var(--green);margin-bottom:6px;}
+.lp-price-card .lp-price-sub{font-size:12.5px;color:var(--muted);margin-bottom:20px;}
+.lp-price-amt{font-family:'Playfair Display',Georgia,serif;font-size:38px;font-weight:700;color:var(--text);}
+.lp-price-amt small{font-size:14px;font-weight:500;color:var(--muted);}
+.lp-price-list{list-style:none;margin:22px 0 26px;flex:1;}
+.lp-price-list li{font-size:13.5px;color:var(--text2);padding:8px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.lp-price-list li:first-child{border-top:none;}
+.lp-price-list li::before{content:'✓';color:var(--green3);font-weight:700;}
+
+.lp-faq{max-width:760px;margin:0 auto;}
+.lp-faq-item{border-bottom:1px solid var(--border);}
+.lp-faq-q{padding:20px 4px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:15px;font-weight:600;color:var(--green);gap:16px;}
+.lp-faq-arrow{transition:transform .2s;color:var(--gold);flex-shrink:0;font-size:14px;}
+.lp-faq-item.open .lp-faq-arrow{transform:rotate(45deg);}
+.lp-faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+.lp-faq-item.open .lp-faq-a{max-height:220px;}
+.lp-faq-a p{padding:0 4px 20px;font-size:14px;color:var(--muted);line-height:1.7;}
+
+.lp-final-cta{background:var(--green);background-image:linear-gradient(135deg,var(--green2) 0%,var(--green) 60%);text-align:center;padding:80px 24px;}
+.lp-final-cta h2{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:700;color:#fff;margin-bottom:14px;}
+.lp-final-cta p{color:rgba(255,255,255,.65);font-size:15.5px;margin-bottom:32px;}
+
+.lp-footer{background:var(--bg2);border-top:1px solid var(--border);padding:48px 24px 28px;}
+.lp-footer-inner{max-width:1160px;margin:0 auto;}
+.lp-footer-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;flex-wrap:wrap;gap:24px;}
+.lp-footer-links{display:flex;gap:28px;flex-wrap:wrap;}
+.lp-footer-links a{color:var(--muted);text-decoration:none;font-size:13px;}
+.lp-footer-links a:hover{color:var(--green3);}
+.lp-footer-bottom{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--dim);}
+.lp-footer-tagline{font-size:13px;color:var(--muted);margin-top:8px;max-width:320px;line-height:1.6;}
+
+@media(max-width:900px){
+  .lp-hero-inner{grid-template-columns:1fr;gap:48px;}
+  .lp-hero h1{font-size:34px;}
+  .lp-why-grid{grid-template-columns:1fr;}
+  .lp-tools-grid{grid-template-columns:repeat(3,1fr);}
+  .lp-steps{grid-template-columns:repeat(2,1fr);row-gap:32px;}
+  .lp-comp-grid{grid-template-columns:1fr;}
+  .lp-price-grid{grid-template-columns:1fr;max-width:380px;margin:0 auto;}
+  .lp-nav-links{display:none;}
+  #landing-page section{padding:56px 20px;}
+}
+@media(max-width:520px){
+  .lp-tools-grid{grid-template-columns:repeat(2,1fr);}
+}
 
 /* ════════════════════════════
    APP LAYOUT
@@ -704,11 +848,284 @@ select option{background:#fff;}
 </head>
 <body>
 
+<!-- ══ LANDING PAGE (marketing homepage) ══ -->
+<div id="landing-page">
+
+  <nav class="lp-nav">
+    <div class="lp-nav-inner">
+      <div class="lp-logo" onclick="document.getElementById('landing-page').scrollTo({top:0,behavior:'smooth'})">Pleader<span>AI</span></div>
+      <div class="lp-nav-links">
+        <a onclick="lpScrollTo('lp-why')">Features</a>
+        <a onclick="lpScrollTo('lp-tools')">Document Types</a>
+        <a onclick="lpScrollTo('lp-how')">How It Works</a>
+        <a onclick="lpScrollTo('lp-pricing')">Pricing</a>
+        <a onclick="lpScrollTo('lp-faq')">FAQ</a>
+      </div>
+      <div class="lp-nav-actions">
+        <button class="lp-btn lp-btn-ghost" onclick="showAuth('login')">Sign In</button>
+        <button class="lp-btn lp-btn-gold" onclick="showAuth('register')">Get Started Free</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="lp-hero">
+    <div class="lp-hero-inner">
+      <div>
+        <div class="lp-eyebrow">⚖️ Built for Pakistani Advocates</div>
+        <h1>Court-ready legal documents,<br><span>drafted in minutes</span> — not hours.</h1>
+        <p class="lp-hero-sub">PleaderAI drafts plaints, writ petitions, bail applications, criminal complaints, legal opinions and 11 other document types in authentic Pakistani filing format — with the mandatory clauses filing counters actually check for.</p>
+        <div class="lp-hero-ctas">
+          <button class="lp-btn lp-btn-solid lp-btn-lg" onclick="showAuth('register')">Start Free Trial →</button>
+          <button class="lp-btn lp-btn-ghost lp-btn-lg" onclick="lpScrollTo('lp-tools')">See Document Types</button>
+        </div>
+        <div class="lp-hero-note"><b>14-day free trial</b> · No credit card required · English &amp; Urdu output</div>
+      </div>
+      <div class="lp-mock">
+        <div class="lp-mock-float">✓ Order VII CPC compliant</div>
+        <div class="lp-mock-card">
+          <div class="lp-mock-bar"><div class="lp-mock-dot"></div><div class="lp-mock-dot"></div><div class="lp-mock-dot"></div></div>
+          <div class="lp-mock-doc">
+            <div class="lp-mock-title">IN THE COURT OF SENIOR CIVIL JUDGE, LAHORE</div>
+            <div class="lp-mock-sub">Civil Suit No. ____ / 2026 — Plaint</div>
+            <div class="lp-mock-line" style="width:92%"></div>
+            <div class="lp-mock-line" style="width:78%"></div>
+            <div class="lp-mock-line" style="width:85%"></div>
+            <div class="lp-mock-line" style="width:60%"></div>
+            <div class="lp-mock-line" style="width:88%;margin-top:16px;"></div>
+            <div class="lp-mock-line" style="width:70%"></div>
+            <div class="lp-mock-line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="lp-mock-badge">✓ <b>Witness list</b> &amp; verification included</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE PILLS -->
+  <div class="lp-pills">
+    <div class="lp-pills-inner">
+      <div class="lp-pill"><span class="lp-pill-ico">📑</span> 15 Document Types</div>
+      <div class="lp-pill"><span class="lp-pill-ico">⚖️</span> CPC · CrPC · PPC Coverage</div>
+      <div class="lp-pill"><span class="lp-pill-ico">🌐</span> English + Urdu Output</div>
+      <div class="lp-pill"><span class="lp-pill-ico">📎</span> Upload &amp; Auto-Extract Details</div>
+      <div class="lp-pill"><span class="lp-pill-ico">🔒</span> Private, Account-Only Storage</div>
+    </div>
+  </div>
+
+  <!-- WHY -->
+  <section id="lp-why">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <div class="lp-eyebrow-alt">Why Advocates Choose PleaderAI</div>
+        <h2>Not a template. A drafting assistant that thinks like a filing counter clerk.</h2>
+        <p>Generic AI tools produce documents that "look" legal but get rejected at the filing counter. PleaderAI is built around the specific clauses Pakistani courts actually require.</p>
+      </div>
+      <div class="lp-why-grid">
+        <div class="lp-why-card">
+          <div class="lp-why-ico">🏛️</div>
+          <h3>Court-Ready Compliance</h3>
+          <p>Cause of action, jurisdiction and limitation paragraphs, split verification under Order VI Rule 15, mandatory witness lists under Section 204(4) CrPC, and bail disclosure clauses — built into every relevant document, not left for you to remember.</p>
+        </div>
+        <div class="lp-why-card">
+          <div class="lp-why-ico">✍️</div>
+          <h3>The Rule of Blanks</h3>
+          <p>If you haven't supplied a mandatory detail — a CNIC, a valuation, a court fee — PleaderAI prints a ruled blank and keeps the clause. It never invents facts, party names, or case citations you didn't give it.</p>
+        </div>
+        <div class="lp-why-card">
+          <div class="lp-why-ico">📎</div>
+          <h3>Upload &amp; Auto-Extract</h3>
+          <p>Already have a source document — an FIR, a sale deed, a prior order? Upload it and PleaderAI reads it to auto-fill your form fields, so you're not retyping what's already on paper.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS GRID -->
+  <section id="lp-tools" style="background:var(--surface2);">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <div class="lp-eyebrow-alt">One Platform, Every Filing</div>
+        <h2>15 document types, ready when you are</h2>
+        <p>From a bail application drafted at midnight to a bank legal opinion due tomorrow morning.</p>
+      </div>
+      <div class="lp-tools-grid">
+        <div class="lp-tool-card"><div class="lp-tool-ico">⚔️</div><h4>Argument Builder</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">📜</div><h4>Petition Drafting</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🔏</div><h4>Writ Petition</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🔓</div><h4>Bail Application</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">📋</div><h4>Plaint / Civil Suit</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">📣</div><h4>Appeal / Revision</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">✉️</div><h4>Legal Notice</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">✍️</div><h4>Affidavit / Oath</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">⚖️</div><h4>Criminal Complaint</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🏛️</div><h4>Legal Opinion</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🤝</div><h4>Agreement / Contract</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🏠</div><h4>Sale / Transfer Deed</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🪪</div><h4>Power of Attorney</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">📮</div><h4>Formal Application</h4></div>
+        <div class="lp-tool-card"><div class="lp-tool-ico">🗒️</div><h4>MOU / Treaty</h4></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="lp-how">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <div class="lp-eyebrow-alt">From Facts to Filing</div>
+        <h2>How it works</h2>
+      </div>
+      <div class="lp-steps">
+        <div class="lp-step"><div class="lp-step-num">1</div><h4>Choose a document type</h4><p>Pick from 15 tools covering civil, criminal, constitutional and transactional matters.</p></div>
+        <div class="lp-step"><div class="lp-step-num">2</div><h4>Add case details</h4><p>Fill in the form yourself, or upload a source document and let PleaderAI extract the details.</p></div>
+        <div class="lp-step"><div class="lp-step-num">3</div><h4>AI drafts the full document</h4><p>Complete with the mandatory clauses, verification and companion sections your document class requires.</p></div>
+        <div class="lp-step"><div class="lp-step-num">4</div><h4>Review, refine &amp; export</h4><p>Ask for changes in plain language, then export or print — ready for your signature and filing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPLIANCE DEEP DIVE -->
+  <section class="lp-compliance">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <div class="lp-eyebrow-alt">Built From Real Filing Requirements</div>
+        <h2>Drafted to survive the filing counter, not just look legal</h2>
+        <p>Every document class carries its own compliance checklist, drawn from how Pakistani courts actually accept filings.</p>
+      </div>
+      <div class="lp-comp-grid">
+        <div class="lp-comp-item"><div class="lp-comp-check">✓</div><div><h4>Civil Pleadings</h4><p>Cause of action, jurisdiction, limitation, valuation &amp; court fee paragraphs, split verification under Order VI Rule 15, affidavit, and list of documents.</p></div></div>
+        <div class="lp-comp-item"><div class="lp-comp-check">✓</div><div><h4>Criminal Complaints</h4><p>Correct Section 200 / 156(3) CrPC framing, PPC section selection from your facts, and the mandatory Section 204(4) CrPC witness list — without which a complaint cannot proceed to summoning.</p></div></div>
+        <div class="lp-comp-item"><div class="lp-comp-check">✓</div><div><h4>Bail Applications</h4><p>Full FIR particulars table and the mandatory "no other pending bail application" disclosure clause.</p></div></div>
+        <div class="lp-comp-item"><div class="lp-comp-check">✓</div><div><h4>Writ Petitions</h4><p>Alternate-remedy clause, first-petition certificate, and properly lettered grounds under Article 199.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="lp-pricing" style="background:var(--surface2);">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <div class="lp-eyebrow-alt">Simple Pricing</div>
+        <h2>Plans that scale with your practice</h2>
+        <p>Start free. Upgrade when you need more documents or more advocates.</p>
+      </div>
+      <div class="lp-price-grid">
+        <div class="lp-price-card">
+          <h3>Free Trial</h3>
+          <div class="lp-price-sub">Try every tool, no commitment</div>
+          <div class="lp-price-amt">PKR 0</div>
+          <ul class="lp-price-list">
+            <li>5 documents / month</li>
+            <li>All 15 document types</li>
+            <li>English &amp; Urdu output</li>
+            <li>14 days, no credit card</li>
+          </ul>
+          <button class="lp-btn lp-btn-ghost" onclick="showAuth('register')">Start Free</button>
+        </div>
+        <div class="lp-price-card featured">
+          <div class="lp-price-badge">MOST POPULAR</div>
+          <h3>Professional</h3>
+          <div class="lp-price-sub">For solo practitioners</div>
+          <div class="lp-price-amt">PKR 3,000<small>/mo</small></div>
+          <ul class="lp-price-list">
+            <li>60 documents / month</li>
+            <li>All 15 document types</li>
+            <li>Document upload &amp; auto-extract</li>
+            <li>PKR 2,499/mo billed annually</li>
+          </ul>
+          <button class="lp-btn lp-btn-gold" onclick="showAuth('register')">Get Started</button>
+        </div>
+        <div class="lp-price-card">
+          <h3>Firm</h3>
+          <div class="lp-price-sub">For small firms &amp; chambers</div>
+          <div class="lp-price-amt">PKR 9,000<small>/mo</small></div>
+          <ul class="lp-price-list">
+            <li>150 documents / month</li>
+            <li>Up to 3 advocates</li>
+            <li>Priority support</li>
+            <li>PKR 8,099/mo billed annually</li>
+          </ul>
+          <button class="lp-btn lp-btn-ghost" onclick="showAuth('register')">Get Started</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="lp-faq">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <div class="lp-eyebrow-alt">Questions</div>
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="lp-faq">
+        <div class="lp-faq-item" onclick="this.classList.toggle('open')">
+          <div class="lp-faq-q">Is PleaderAI a substitute for a lawyer's judgment?<span class="lp-faq-arrow">+</span></div>
+          <div class="lp-faq-a"><p>No. PleaderAI drafts the document — you remain responsible for verifying every fact, citation and strategic choice before filing. Think of it as a very fast, very thorough junior associate.</p></div>
+        </div>
+        <div class="lp-faq-item" onclick="this.classList.toggle('open')">
+          <div class="lp-faq-q">What courts and formats does it support?<span class="lp-faq-arrow">+</span></div>
+          <div class="lp-faq-a"><p>Documents follow authentic Pakistani filing conventions for Sessions Courts, High Courts and the Supreme Court, built around CPC, CrPC and PPC requirements.</p></div>
+        </div>
+        <div class="lp-faq-item" onclick="this.classList.toggle('open')">
+          <div class="lp-faq-q">What happens if I don't have every detail — like a CNIC or court fee?<span class="lp-faq-arrow">+</span></div>
+          <div class="lp-faq-a"><p>PleaderAI prints a ruled blank and keeps the clause rather than inventing a value. You fill it in by hand before filing.</p></div>
+        </div>
+        <div class="lp-faq-item" onclick="this.classList.toggle('open')">
+          <div class="lp-faq-q">Can I upload an existing document instead of typing everything?<span class="lp-faq-arrow">+</span></div>
+          <div class="lp-faq-a"><p>Yes — use "Extract &amp; Fill Fields" to upload a PDF or image and auto-fill your form before generating.</p></div>
+        </div>
+        <div class="lp-faq-item" onclick="this.classList.toggle('open')">
+          <div class="lp-faq-q">Is my case data private?<span class="lp-faq-arrow">+</span></div>
+          <div class="lp-faq-a"><p>Your documents are stored under your own account and are not visible to other users. See our Privacy Policy for full details.</p></div>
+        </div>
+        <div class="lp-faq-item" onclick="this.classList.toggle('open')">
+          <div class="lp-faq-q">What if I need to cancel or request a refund?<span class="lp-faq-arrow">+</span></div>
+          <div class="lp-faq-a"><p>See our Refund Policy for the current terms on cancellations and refunds.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="lp-final-cta">
+    <h2>Draft your next filing in minutes.</h2>
+    <p>Join advocates already using PleaderAI to speed up their practice.</p>
+    <button class="lp-btn lp-btn-gold lp-btn-lg" onclick="showAuth('register')">Start Your Free Trial →</button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="lp-footer">
+    <div class="lp-footer-inner">
+      <div class="lp-footer-top">
+        <div>
+          <div class="lp-logo">Pleader<span>AI</span></div>
+          <p class="lp-footer-tagline">Pakistan's Legal Intelligence Platform — court-ready document drafting for advocates.</p>
+        </div>
+        <div class="lp-footer-links">
+          <a onclick="lpScrollTo('lp-why')">Features</a>
+          <a onclick="lpScrollTo('lp-pricing')">Pricing</a>
+          <a onclick="lpScrollTo('lp-faq')">FAQ</a>
+          <a href="/privacy.html" target="_blank">Privacy Policy</a>
+          <a href="/terms.html" target="_blank">Terms of Service</a>
+          <a href="/refund.html" target="_blank">Refund Policy</a>
+        </div>
+      </div>
+      <div class="lp-footer-bottom">
+        <span>© 2026 PleaderAI. All rights reserved.</span>
+        <span>Contact: miansaad994526@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
 <!-- ══ AUTH SCREEN ══ -->
 <div id="auth-screen">
   <div class="auth-box">
     <div class="auth-header">
-      <div class="auth-logo">Pleader<span>AI</span></div>
+      <div class="auth-logo" style="cursor:pointer;" onclick="showLanding()" title="Back to home">Pleader<span>AI</span></div>
       <div class="auth-tagline">Pakistan's Legal Intelligence Platform</div>
     </div>
     <div class="auth-body">
@@ -1303,6 +1720,25 @@ function switchAuthTab(tab, el) {
 }
 
 /* ══════════════════════════════════════
+   LANDING PAGE <-> AUTH SCREEN
+══════════════════════════════════════ */
+function lpScrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function showAuth(tab) {
+  document.getElementById('landing-page').style.display = 'none';
+  document.getElementById('auth-screen').classList.add('visible');
+  const tabEls = document.querySelectorAll('.auth-tab');
+  if (tab === 'register' && tabEls[1]) switchAuthTab('register', tabEls[1]);
+  else if (tabEls[0]) switchAuthTab('login', tabEls[0]);
+}
+function showLanding() {
+  document.getElementById('auth-screen').classList.remove('visible');
+  document.getElementById('landing-page').style.display = 'block';
+}
+
+/* ══════════════════════════════════════
    EMAIL LOGIN
 ══════════════════════════════════════ */
 async function doLogin() {
@@ -1500,7 +1936,8 @@ async function loadUserProfile(user) {
    ENTER APP
 ══════════════════════════════════════ */
 function enterApp(showWelcome) {
-  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('landing-page').style.display = 'none';
+  document.getElementById('auth-screen').classList.remove('visible');
   document.getElementById('app').style.display = 'block';
   document.getElementById('sb-username').textContent = currentUser.name;
   document.getElementById('sb-plan').textContent     = currentUser.plan;
@@ -3193,7 +3630,7 @@ function setLang(lang, btn) {
             }).catch(() => {});
           }
 
-          if (document.getElementById('auth-screen').style.display !== 'none') {
+          if (document.getElementById('app').style.display !== 'block') {
             await loadUserProfile(session.user);
             enterApp(true);
           }
@@ -3202,7 +3639,8 @@ function setLang(lang, btn) {
       if (event === 'SIGNED_OUT') {
         currentUser = {}; docCount = 0;
         document.getElementById('app').style.display = 'none';
-        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('auth-screen').classList.remove('visible');
+        document.getElementById('landing-page').style.display = 'block';
       }
     });
 
