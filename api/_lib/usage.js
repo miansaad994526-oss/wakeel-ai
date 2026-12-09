@@ -1,0 +1,79 @@
+// Server-side sign-in check and monthly usage limits. Files under api/_lib are not public routes.
+const SUPABASE_URL = 'https://ininmjjxnemjyvqhrhup.supabase.co';
+// Publishable (anon) key: the same one the browser already uses.
+const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluaW5tamp4bmVtanl2cWhyaHVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NjE1NDQsImV4cCI6MjA4ODEzNzU0NH0.RQvFBJWBK5PgqviHGPLW5TBKw_YaIM15SYqaT8uWfGA';
+
+const PLAN_LIMITS = { 'Free Trial': 5, 'Professional': 60, 'Firm': 150 };
+
+class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+function serviceHeaders() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new HttpError(500, 'Server is not configured. Please contact support.');
+  const headers = { apikey: key, 'Content-Type': 'application/json' };
+  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`; // legacy JWT-style key
+  return headers;
+}
+
+async function requireUser(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) throw new HttpError(401, 'Please sign in again.');
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: ANON_KEY, Authorization: auth } });
+  if (!res.ok) throw new HttpError(401, 'Please sign in again.');
+  const user = await res.json();
+  if (!user || !user.id) throw new HttpError(401, 'Please sign in again.');
+  return user;
+}
+
+async function rest(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: { ...serviceHeaders(), ...(options.headers || {}) }
+  });
+  if (!res.ok) throw new HttpError(503, 'Could not check your usage. Please try again.');
+  return res;
+}
+
+function monthStart() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+}
+
+// Records the use first and counts afterwards, so parallel requests cannot exceed the limit.
+// Returns a release() function that removes the record if generation fails.
+async function reserveUsage(userId, toolType) {
+  const id = encodeURIComponent(userId);
+  const profile = await (await rest(`profiles?id=eq.${id}&select=plan`)).json();
+  const plan = String(profile[0]?.plan || 'Free Trial').trim();
+  // Every draft, redraft and AI revision counts as one document.
+  const limit = PLAN_LIMITS[plan] || PLAN_LIMITS['Free Trial'];
+
+  const created = await (await rest('generation_logs', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ user_id: userId, tool_type: toolType })
+  })).json();
+  const rowId = created[0].id;
+  const release = () => rest(`generation_logs?id=eq.${rowId}`, { method: 'DELETE' })
+    .catch(err => console.error('[pleader] Could not release usage row', rowId, err.message));
+
+  try {
+    const counted = await rest(`generation_logs?user_id=eq.${id}&created_at=gte.${monthStart()}&tool_type=neq.extract&select=id`, {
+      method: 'HEAD',
+      headers: { Prefer: 'count=exact' }
+    });
+    const used = Number((counted.headers.get('content-range') || '').split('/')[1]);
+    if (!Number.isFinite(used)) throw new HttpError(503, 'Could not check your usage. Please try again.');
+    if (used > limit) {
+      throw new HttpError(429, `You have used all ${limit} documents on your plan this month.`);
+    }
+  } catch (err) {
+    await release();
+    throw err;
+  }
+  return release;
+}
+
+module.exports = { HttpError, requireUser, reserveUsage };

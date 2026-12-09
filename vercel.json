@@ -3,7 +3,7 @@
     { "source": "/((?!api/|.*\\.[a-zA-Z0-9]+$).*)", "destination": "/index.html" }
   ],
   "functions": {
-    "api/generate.js": { "maxDuration": 60 }
+    "api/generate.js": { "maxDuration": 300 }
   },
   "headers": [
     {

@@ -147,3 +147,12 @@ checking Safepay's dashboard first.
 - Never invent case citations, statute sections, or factual particulars
   the user didn't provide — this is a hard rule in SYSTEM_PROMPT, not just
   a style preference.
+
+## Rules added December 2026 (these override anything older above)
+- Every generation, regeneration and AI revision counts as one document. Failed or cut-off
+  generations and file extraction do not count against the document limit.
+- Drafts follow per-type length guides (`LENGTH_GUIDE` in `api/generate.js`), concise except on
+  decisive points, and the whole package is produced complete in one response.
+- No case citations from memory. No asserted facts the user did not supply.
+- `/api/generate` returns plain JSON (no SSE). Both AI endpoints require a signed-in user.
+- The Safepay checkout and the template fallback were removed. Run tests: `node --test tests/*.test.js`.

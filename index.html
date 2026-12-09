@@ -925,7 +925,7 @@ select option{background:#fff;}
         <div class="lp-why-card">
           <div class="lp-why-ico">🏛️</div>
           <h3>Court-Ready Compliance</h3>
-          <p>Cause of action, jurisdiction and limitation paragraphs, split verification under Order VI Rule 15, mandatory witness lists under Section 204(4) CrPC, and bail disclosure clauses — built into every relevant document, not left for you to remember.</p>
+          <p>Cause of action, jurisdiction and limitation paragraphs, split verification under Order VI Rule 15, witness lists for criminal complaints, and bail disclosure clauses — built into every relevant document, not left for you to remember.</p>
         </div>
         <div class="lp-why-card">
           <div class="lp-why-ico">✍️</div>
@@ -1373,6 +1373,7 @@ select option{background:#fff;}
           <div id="ai-refine-bar" style="display:none;padding:12px 16px;background:var(--cream);border-top:1px solid var(--border);gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="text" id="refine-input" placeholder="e.g. Add stronger case law / Remove respondent / Translate to Urdu" style="flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:13px;background:#fff;" onkeydown="if(event.key==='Enter')aiRefine()" />
             <button id="refine-btn" onclick="aiRefine()" style="padding:10px 18px;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">✦ Refine with AI</button>
+            <div style="flex-basis:100%;font-size:11px;color:var(--muted);">Each new draft or AI revision uses 1 document from your plan. Typing your own edits is free.</div>
           </div>
         </div>
       </div>
@@ -1633,35 +1634,6 @@ select option{background:#fff;}
 </div>
 
 <!-- UPGRADE MODAL -->
-<div class="modal-ov" id="upgrade-modal">
-  <div class="modal" style="max-width:440px;">
-    <div class="modal-hd">
-      <div class="modal-hd-title" id="upgrade-title">Upgrade to Professional</div>
-      <button class="modal-close" onclick="closeModal('upgrade-modal')">✕</button>
-    </div>
-    <div class="modal-bd">
-      <div id="upgrade-info" style="margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--gold-bg);border-radius:8px;margin-bottom:14px;">
-          <div><strong id="upgrade-plan-name">Professional</strong><br><span style="font-size:11px;color:var(--muted);" id="upgrade-plan-detail">60 documents/month · All tools</span></div>
-          <div style="text-align:right;"><strong style="font-size:20px;color:var(--green);" id="upgrade-plan-price">PKR 3,000</strong><br><span style="font-size:10px;color:var(--muted);">/month</span></div>
-        </div>
-        <p style="font-size:12px;color:var(--muted);line-height:1.6;">Your card, EasyPaisa, or bank account will be charged. You can cancel anytime from your profile. Payments are processed securely by <strong>Safepay</strong>.</p>
-      </div>
-      <!-- Safepay payment button -->
-      <button id="safepay-pay-btn" onclick="initSafepayCheckout()" style="width:100%;padding:14px;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px;">
-        🔒 Pay Securely with Safepay
-      </button>
-      <div id="upgrade-loading" style="display:none;text-align:center;padding:16px;color:var(--muted);font-size:13px;">
-        <div style="display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px;vertical-align:middle;"></div>
-        Connecting to Safepay...
-      </div>
-    </div>
-    <div class="modal-ft">
-      <button class="btn-out" onclick="closeModal('upgrade-modal')">Cancel</button>
-    </div>
-  </div>
-</div>
-
 <!-- USAGE LIMIT MODAL -->
 <div class="modal-ov" id="limit-modal">
   <div class="modal" style="max-width:420px;">
@@ -1699,12 +1671,6 @@ const PLAN_PRICES = {
   'pro-annual':    { name: 'Professional (Annual)', amount: 29988, docs: 60, detail: '60 documents/month · All tools · Billed yearly', monthly: 2499 },
   'firm':          { name: 'Firm', amount: 9000, docs: 150, detail: '150 docs/month · 3 advocates · Priority support', annual: 8099, annualTotal: 97188 },
   'firm-annual':   { name: 'Firm (Annual)', amount: 97188, docs: 150, detail: '150 docs/month · 3 advocates · Billed yearly', monthly: 8099 }
-};
-const SAFEPAY_CONFIG = {
-  env: 'sandbox',  // Change to 'production' when going live
-  apiKey: 'sec_152f5d51-37e8-46ce-ad85-28072fabc8f6',
-  baseUrl: 'https://sandbox.api.getsafepay.com',  // Change to https://api.getsafepay.com for production
-  redirectUrl: window.location.origin + window.location.pathname  // Auto-detects your domain
 };
 
 /* ══════════════════════════════════════
@@ -1834,12 +1800,6 @@ async function doRegister() {
   // Signed in immediately (email confirmation disabled)
   if (data.session) {
     currentUser = { id: data.user.id, name, initials, email, plan: 'Free Trial', bar };
-    try {
-      await sb.from('profiles').upsert({
-        id: data.user.id, full_name: name, bar_council_no: bar,
-        plan: 'Free Trial', initials, created_at: new Date().toISOString()
-      });
-    } catch(e) {}
     enterApp(true);
   }
 }
@@ -1921,7 +1881,7 @@ async function loadUserProfile(user) {
     name,
     initials,
     email:          user.email,
-    plan:           profile?.plan         || meta.plan         || 'Free Trial',
+    plan:           (profile?.plan || 'Free Trial').trim(),
     bar:            profile?.bar_council_no || meta.bar_council_no || '',
     city:           profile?.city         || meta.city         || '',
     specialisation: profile?.specialisation || meta.specialisation || '',
@@ -1951,8 +1911,6 @@ function enterApp(showWelcome) {
     updateUsageDisplay();
   });
   updatePlanButtons();
-  // Complete any pending payment upgrade
-  completeUpgradeAfterPayment();
 }
 
 /* ══════════════════════════════════════
@@ -2263,6 +2221,7 @@ async function getMonthlyGenCount() {
     const { count } = await sb.from('generation_logs')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', currentUser.id)
+      .neq('tool_type', 'extract')
       .gte('created_at', startOfMonth.toISOString());
     return count || 0;
   } catch (e) {
@@ -2294,6 +2253,13 @@ function updateUsageDisplay() {
   if (bar) { bar.style.width = pct + '%'; bar.style.background = pct >= 90 ? 'var(--red)' : pct >= 70 ? 'var(--gold)' : 'var(--green3)'; }
   if (txt) txt.textContent = used + ' / ' + limit + ' this month';
   if (dashUsage) dashUsage.textContent = used + ' / ' + limit;
+}
+
+async function authHeaders() {
+  const { data } = await sb.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error('Please sign in again.');
+  return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
 }
 
 async function generate() {
@@ -2334,6 +2300,8 @@ async function generate() {
     if (!confirm('This will replace the current document and use 1 credit. Continue?')) return;
   }
 
+  const hadDocument = existingDoc.style.display !== 'none' && !!existingDoc.innerHTML.trim();
+
   document.getElementById('ws-empty').style.display   = 'none';
   document.getElementById('ws-loading').style.display = 'flex';
   document.getElementById('ws-doc').style.display     = 'none';
@@ -2362,11 +2330,11 @@ async function generate() {
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    const timeoutId = setTimeout(() => controller.abort(), 290000);
 
     const response = await fetch('/api/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       signal: controller.signal,
       body: JSON.stringify({ tool: activeTool, fields: f, lang: lang, toolTitle: t.title })
     });
@@ -2400,7 +2368,6 @@ async function generate() {
     showToast('Document generated successfully!');
 
     if (sb && currentUser.id) {
-      sb.from('generation_logs').insert({ user_id: currentUser.id, tool_type: activeTool, created_at: new Date().toISOString() }).then(() => {}).catch(() => {});
       const allFields = document.querySelectorAll('#ws-fields input,#ws-fields select,#ws-fields textarea');
       let autoTitle = TOOLS[activeTool]?.title || 'Untitled';
       for (const el of allFields) { if (el.value && el.value.trim() && el.tagName !== 'SELECT') { autoTitle = el.value.trim().substring(0, 80); break; } }
@@ -2410,180 +2377,15 @@ async function generate() {
 
   } catch (err) {
     document.getElementById('ws-loading').style.display = 'none';
-    if (err.name === 'AbortError') {
-      showToast('Generation timed out (45s). Try with shorter details.', 'err');
-      document.getElementById('ws-empty').style.display = 'flex';
-    } else {
-      const html = buildDoc(activeTool, f, lang);
-      const doc = document.getElementById('ws-doc');
-      doc.className = 'out-doc' + (lang === 'ur' ? ' urdu' : '');
-      const today2 = new Date().toLocaleDateString('en-PK', { day:'numeric', month:'long', year:'numeric' });
-      const metaBar = '<div class="doc-meta-bar print-hide"><span>\ud83d\udcc4 ' + t.title + '</span><span>' + today2 + '</span><span style="margin-left:auto;color:var(--dim);font-size:10px;">Template \u2014 AI unavailable</span></div>';
-      doc.innerHTML = metaBar + html;
-      doc.style.display = 'block';
-      docCount++; monthlyGenCount++; updateDocCount(); updateUsageDisplay();
-      showToast('\u26a0\ufe0f AI unavailable \u2014 used template. ' + (err.message || ''), 'err');
-    }
+    document.getElementById(hadDocument ? 'ws-doc' : 'ws-empty').style.display = hadDocument ? 'block' : 'flex';
+    showToast(err.name === 'AbortError'
+      ? 'Generation took too long. Please try again.'
+      : (err.message || 'Generation failed. Please try again.'), 'err');
   }
 
   btn.disabled = false;
   document.getElementById('gen-spinner').style.display = 'none';
   document.getElementById('gen-label').textContent = '\u2726 Regenerate';
-}
-
-function getVal(f, id) { return (f[id] || '').trim(); }
-
-/* ══════════════════════════════════════
-   DOCUMENT BUILDER
-══════════════════════════════════════ */
-function buildDoc(tool, f, lang) {
-  lang = lang || 'en';
-  const today = new Date().toLocaleDateString('en-PK', { day:'numeric', month:'long', year:'numeric' });
-  const yr    = new Date().getFullYear();
-
-  const courtHeader = (court, petType) => `
-    <div class="doc-court-header">
-      <div class="doc-court-name">BEFORE THE HONOURABLE ${court.toUpperCase()}</div>
-      ${petType ? `<div class="doc-pet-no">${petType} No._______________ of ${yr}</div>` : ''}
-    </div>`;
-
-  const partiesBlock = (p1, p2, r1, r2) => `
-    <div class="doc-parties">
-      <div class="doc-party-row"><div class="doc-party-name">${p1}</div><div class="doc-party-role">...${r1}</div></div>
-      <div class="doc-versus">VERSUS</div>
-      <div class="doc-party-row"><div class="doc-party-name">${p2}</div><div class="doc-party-role">...${r2}</div></div>
-    </div>`;
-
-  const subjectLine = t => `<div class="doc-subject">${t}</div>`;
-  const sheweth     = () => `<div class="doc-sheweth">RESPECTFULLY SHEWETH:-</div>`;
-  const para        = (n, text) => `<div class="doc-para"><div class="doc-para-n">${n}.</div><div>${text}</div></div>`;
-  const groundsHead = () => `<div class="doc-section-head">G R O U N D S</div>`;
-  const ri          = (n, text) => `<div class="ri"><div class="ri-n">${n}</div><div>${text}</div></div>`;
-  const arg         = (type, lbl, text) => `<div class="arg ${type}"><div class="arg-lbl">${lbl}</div>${text}</div>`;
-
-  const prayer = items => `
-    <div>
-      <div class="doc-prayer-head">PRAYER:</div>
-      <div class="doc-prayer-intro">It is therefore most respectfully prayed that this Hon'ble Court may graciously be pleased to:</div>
-      ${items.map((it, i) => `<div class="doc-prayer-item"><div class="doc-para-n">${String.fromCharCode(97+i)})</div><div>${it}</div></div>`).join('')}
-      <div class="doc-prayer-intro" style="margin-top:6px;">Any other relief which this Hon'ble Court deems fit and proper in the facts and circumstances of the case may also be awarded.</div>
-    </div>`;
-
-  const certificate = msg => `<div class="doc-certificate"><div class="doc-cert-head">CERTIFICATE:-</div>${msg}</div>`;
-
-  const indexTable = rows => `
-    <div class="doc-index">
-      <div class="doc-index-title">INDEX</div>
-      <table>
-        <tr><th style="width:40px;">S#</th><th>Description of Documents</th><th style="width:90px;">Annexure</th><th style="width:60px;">Pages</th></tr>
-        ${rows.map((r, i) => `<tr><td style="text-align:center;">${i+1}.</td><td>${r[0]}</td><td style="text-align:center;">${r[1]||'...'}</td><td style="text-align:center;">${r[2]||'...'}</td></tr>`).join('')}
-      </table>
-    </div>`;
-
-  const advocateSig = (name, cc, addr) => `
-    <div class="doc-sig-block">
-      <div style="text-align:right;">
-        <div style="font-style:italic;margin-bottom:4px;font-size:13px;">Petitioner / Applicant</div>
-        <div style="font-style:italic;margin-bottom:24px;font-size:13px;">Through Counsel</div>
-        <div style="display:inline-block;text-align:left;min-width:220px;">
-          <div class="doc-sig-line"></div>
-          <div class="doc-sig-name">${name || '______________________'}</div>
-          <div class="doc-sig-role">Advocate High Court</div>
-          <div style="font-size:11px;">C.C. No. ${cc || '_______________'}</div>
-          <div style="font-size:11px;">${addr || 'Address: _______________'}</div>
-          <div style="font-size:11px;margin-top:2px;">Dated: ${today}</div>
-        </div>
-      </div>
-    </div>`;
-
-  // ── ARGUMENT ──
-  if (tool === 'argument') {
-    const title  = getVal(f,'f0') || 'Case Title';
-    const pos    = getVal(f,'f1') || 'Defense / Defendant';
-    const type   = getVal(f,'f2') || 'Criminal — PPC';
-    const facts  = getVal(f,'f3') || 'As per instructions of the client.';
-    const evid   = getVal(f,'f4') || 'Documentary and oral evidence available.';
-    const secs   = getVal(f,'f5') || 'PPC §302, §34, CrPC §265-K';
-    const court  = getVal(f,'f6') || 'Sessions Court';
-    const side   = pos.includes('Prosecution') ? 'prosecution' : 'defense';
-    const opp    = pos.includes('Prosecution') ? 'Defense' : 'State';
-    return `
-    ${courtHeader(court, 'Criminal Misc.')}
-    ${partiesBlock(title, 'The State / '+opp, pos, 'Respondent')}
-    ${subjectLine('Written Submissions on Behalf of '+pos.toUpperCase()+'<br>Case Type: '+type.toUpperCase())}
-    ${sheweth()}
-    ${para(1,'Most respectfully submitted that the above-captioned matter is before this Hon\'ble Court for adjudication. The '+side+' advances the following submissions in support of the case.')}
-    ${para(2,'That the facts of the case are as follows: '+facts)}
-    ${para(3,'That the material on record includes: '+evid+'. This evidence is reliable, consistent and stands unrebutted.')}
-    <div style="margin:18px 0;">
-    ${groundsHead()}
-    ${arg('claim','Primary Legal Submission','That the present matter falls squarely within the ambit of <strong>'+secs+'</strong>. The facts on record, taken together with the available evidence, establish the '+(side==='prosecution'?'guilt of the accused beyond reasonable doubt.':'complete innocence of the accused. The accused has been falsely implicated.'))}
-    ${arg('support','Ground I — Evidence','That the material on record, specifically the '+evid+', directly corroborates the version presented by the '+side+'. This evidence is contemporaneous, unimpeachable and stands unrebutted throughout.')}
-    ${arg('support','Ground II — Legal Precedent','That reliance is respectfully placed on <em>Muhammad Akram v. The State (2019 SCMR 1492)</em> and <em>Tariq Bashir v. The State (PLD 1995 SC 34)</em>, wherein the Hon\'ble Supreme Court held that evidence in such matters must be assessed holistically and the constitutional rights of the parties must be protected.')}
-    ${arg('counter','Anticipated Objection by Opposite Side','That the opposite counsel may contend that the factual matrix does not satisfy the requisite legal threshold and may attempt to challenge the credibility of the evidence on record.')}
-    ${arg('rebuttal','Rebuttal to Objection','That the said contention is without merit and is hereby respectfully refuted. The evidence is consistent throughout. There is no motive for false implication. The case of the '+side+' is fully established on record.')}
-    </div>
-    ${prayer(['Pass an order in favour of the '+pos+' in the above-captioned matter;','Such other relief as this Hon\'ble Court deems just, equitable and proper in the circumstances;'])}
-    ${advocateSig('','','')}`;
-  }
-
-  // ── BAIL ──
-  if (tool === 'bail') {
-    const bt      = getVal(f,'f0') || 'Post-Arrest Bail — §497 CrPC';
-    const accused = getVal(f,'f1') || 'The Accused';
-    const fir     = getVal(f,'f2') || 'FIR as per record';
-    const offence = getVal(f,'f3') || 'As per FIR';
-    const court   = getVal(f,'f4') || 'Sessions Court';
-    const grounds = getVal(f,'f5') || 'False implication; case of further inquiry.';
-    const bg      = getVal(f,'f6') || 'Respectable member of the community with family dependents.';
-    const sec     = bt.includes('498') ? '498' : '497';
-    const isMisc  = court.toLowerCase().includes('high') ? 'Crl.Misc.' : 'Bail Pet.';
-    return `
-    ${courtHeader(court, isMisc)}
-    <table style="width:100%;border-collapse:collapse;font-size:12px;margin:12px 0 16px;">
-      <tr><td style="padding:5px 10px;border:1px solid #000;font-weight:600;width:120px;">CASE FIR NO:</td><td style="padding:5px 10px;border:1px solid #000;">${fir}</td></tr>
-      <tr><td style="padding:5px 10px;border:1px solid #000;font-weight:600;">OFFENCE U/S:</td><td style="padding:5px 10px;border:1px solid #000;">${offence}</td></tr>
-      <tr><td style="padding:5px 10px;border:1px solid #000;font-weight:600;">COURT:</td><td style="padding:5px 10px;border:1px solid #000;">${court}</td></tr>
-    </table>
-    ${partiesBlock(accused, 'The State', 'Petitioner / Accused', 'Respondent')}
-    ${subjectLine('Petition U/S §'+sec+' Cr.P.C. for the Grant of '+bt)}
-    ${sheweth()}
-    ${para(1,'That the above-named petitioner/accused <strong>'+accused+'</strong> has been involved in the above-mentioned FIR. The succinct allegations as narrated in the FIR are as under: '+fir+'.')}
-    ${para(2,'That the petitioner is a law abiding citizen and has nothing to do with the alleged occurrence. '+bg)}
-    ${para(3,'That the petitioner now seeks the kind indulgence of this Hon\'ble Court for the grant of bail inter-alia on the following amongst other grounds:')}
-    ${groundsHead()}
-    ${grounds.split('\n').filter(g=>g.trim()).map((g,i)=>para(String.fromCharCode(9312+i),g)).join('')}
-    ${para('','That all the facts and circumstances of the case make the case of the petitioner one of further inquiry within the meaning of Section '+sec+' Cr.P.C.')}
-    ${para('','That the petitioner has no previous criminal record and there is no apprehension of the petitioner absconding away or tampering with the prosecution evidence, particularly when the petitioner is ready to furnish surety bond to the satisfaction of this Hon\'ble Court.')}
-    ${para('','That reliance is respectfully placed on <em>Tariq Bashir v. The State (PLD 1995 SC 34)</em>, <em>Muhammad Yousaf v. The State (PLD 2021 SC 194)</em> and <em>Zulfiqar Ali v. The State (2022 SCMR 765)</em> wherein the superior courts held that bail is the rule and jail is the exception.')}
-    ${para('','That further arguments shall be advanced at the time of hearing of this petition.')}
-    ${prayer(['The titled petition may kindly be allowed and the petitioner/accused <strong>'+accused+'</strong> may be admitted to bail pending final decision of the case;','Ad-interim bail may also be granted to the petitioner till the disposal of the instant petition;'])}
-    ${indexTable([['Grounds of Bail Petition + Affidavit','',''],['Copy of FIR','A',''],['Copy of bail petition before lower court (if any)','B',''],['Power of Attorney / Wakalat Nama','',''],['Necessary documents','',' ']])}
-    ${certificate('Certified that as per instructions received from the petitioner, this is the first bail petition on behalf of the petitioner before this Hon\'ble Court and no such petition has been filed before any other Court.')}
-    ${advocateSig('','','')}`;
-  }
-
-  // ── GENERIC BUILDER for remaining tools ──
-  const toolCfg = TOOLS[tool];
-  const vals    = Object.values(f).map(v => v.trim()).filter(Boolean);
-  const party1  = vals[0] || 'Applicant';
-  const party2  = vals[1] || 'Respondent';
-  const court2  = f['f3'] || f['f4'] || 'Court';
-  const mainFact= f['f4'] || f['f3'] || vals[2] || 'As per facts and circumstances of the case.';
-  const relief  = f['f6'] || f['f5'] || 'Relief as prayed for.';
-
-  return `
-    ${courtHeader(court2 || 'Pakistan', '')}
-    ${partiesBlock(party1, party2, 'Applicant / Petitioner', 'Respondent')}
-    ${subjectLine(toolCfg.title.toUpperCase())}
-    ${sheweth()}
-    ${para(1,'Most respectfully submitted that the above-captioned matter relates to '+toolCfg.title+'. The applicant/petitioner respectfully brings the following facts to the notice of this Hon\'ble Court.')}
-    ${para(2,'That the background facts and circumstances are as follows: '+mainFact)}
-    ${groundsHead()}
-    ${arg('claim','Primary Submission','Based on the facts stated herein and the applicable provisions of Pakistani law, the applicant is entitled to the relief sought. The matter is covered under the relevant statutory provisions and settled jurisprudence of the superior courts of Pakistan.')}
-    ${arg('support','Supporting Ground','The documentary evidence on record, together with the available oral testimony, establishes the applicant\'s case to the requisite standard of proof. This evidence is consistent, reliable and has not been controverted.')}
-    ${prayer([relief || 'Pass such order as is just and proper in the circumstances of this case, in the interest of justice.','Any other relief as this Hon\'ble Court may deem fit and proper.'])}
-    ${advocateSig('','','')}`;
 }
 
 /* ══════════════════════════════════════
@@ -2746,15 +2548,16 @@ async function aiRefine() {
   refineBtn.textContent = 'Refining…';
 
   try {
+    const copy = doc.cloneNode(true);
+    copy.querySelector('.doc-meta-bar')?.remove();
     const response = await fetch('/api/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({
         tool: '__refine__',
         fields: {
-          currentDoc: doc.innerHTML.substring(0, 12000),
+          currentDoc: copy.innerHTML,
           instruction: instruction,
-          selectedText: selectedText || '',
           targetDesc: targetDesc
         },
         lang: doc.classList.contains('urdu') ? 'ur' : 'en',
@@ -2762,45 +2565,14 @@ async function aiRefine() {
       })
     });
 
-    if (!response.ok) throw new Error('Refine request failed (' + response.status + ')');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Refine request failed (' + response.status + ')');
 
-    // Read SSE stream (same as generate())
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let html = '';
-    let sseBuffer = '';
-    let streamError = null;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      sseBuffer += decoder.decode(value, { stream: true });
-      const lines = sseBuffer.split('\n');
-      sseBuffer = lines.pop() || '';
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const raw = line.slice(6).trim();
-        if (!raw) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed.error) { streamError = parsed.error; break; }
-          if (parsed.text) { html += parsed.text; }
-          if (parsed.done) break;
-        } catch (_) { /* skip malformed SSE chunk */ }
-      }
-      if (streamError) break;
-    }
-
-    if (streamError) throw new Error(streamError);
-    html = html.replace(/^```html?\s*/i, '').replace(/```\s*$/i, '').trim();
-
-    if (html && html.length > 50) {
-      const metaBar = doc.querySelector('.doc-meta-bar')?.outerHTML || '';
-      doc.innerHTML = metaBar + html;
-      showToast('✅ Document refined by AI!');
-    } else {
-      showToast('AI returned empty response — try a different instruction', 'err');
-    }
+    const metaBar = doc.querySelector('.doc-meta-bar')?.outerHTML || '';
+    doc.innerHTML = metaBar + data.html;
+    monthlyGenCount += 1;
+    updateUsageDisplay();
+    showToast('✅ Document revised. 1 document used.');
   } catch (e) {
     showToast('⚠️ Refine failed: ' + (e.message || 'Try again'), 'err');
   }
@@ -3016,7 +2788,7 @@ function openPrintWindow() {
 /* ══════════════════════════════════════
    PRICING
 ══════════════════════════════════════ */
-let pendingUpgradePlan = null;
+
 
 let isAnnualBilling = false;
 
@@ -3050,153 +2822,8 @@ function toggleBillingPeriod() {
 function openUpgrade(planKey) {
   const plan = PLAN_PRICES[planKey];
   if (!plan) return;
-  pendingUpgradePlan = planKey;
-
-  const isAnnual = planKey.includes('annual');
-  const displayName = isAnnual ? plan.name : plan.name;
-  const displayPrice = isAnnual ? 'PKR ' + plan.monthly.toLocaleString() + '/mo' : 'PKR ' + plan.amount.toLocaleString();
-  const displaySub = isAnnual ? 'PKR ' + plan.amount.toLocaleString() + ' billed annually' : '/month';
-
-  document.getElementById('upgrade-title').textContent      = 'Upgrade to ' + displayName;
-  document.getElementById('upgrade-plan-name').textContent   = displayName;
-  document.getElementById('upgrade-plan-detail').textContent = plan.detail;
-  document.getElementById('upgrade-plan-price').textContent  = displayPrice;
-  document.getElementById('safepay-pay-btn').style.display   = 'flex';
-  document.getElementById('upgrade-loading').style.display   = 'none';
-  document.getElementById('upgrade-modal').classList.add('open');
+  alert('Online payment is being set up. To move to the ' + plan.name + ' plan, email miansaad994526@gmail.com from your registered address.');
 }
-
-async function initSafepayCheckout() {
-  const plan = PLAN_PRICES[pendingUpgradePlan];
-  if (!plan) { showToast('Please select a plan first', 'err'); return; }
-
-  const btn = document.getElementById('safepay-pay-btn');
-  const loader = document.getElementById('upgrade-loading');
-  btn.style.display = 'none';
-  loader.style.display = 'block';
-
-  try {
-    // Step 1: Create a payment tracker via Safepay API
-    const res = await fetch(SAFEPAY_CONFIG.baseUrl + '/order/v1/init', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        client: SAFEPAY_CONFIG.apiKey,
-        amount: plan.amount,
-        currency: 'PKR',
-        environment: SAFEPAY_CONFIG.env
-      })
-    });
-
-    const data = await res.json();
-    if (!data.data || !data.data.token) {
-      throw new Error(data.message || 'Failed to create payment session');
-    }
-
-    const tracker = data.data.token;
-    const orderId = (currentUser.id || 'guest') + '_' + pendingUpgradePlan + '_' + Date.now();
-
-    // Save pending payment info so we can complete after redirect
-    try {
-      sessionStorage.setItem('wakeel_pending_payment', JSON.stringify({
-        plan: pendingUpgradePlan,
-        planName: plan.name,
-        tracker: tracker,
-        orderId: orderId,
-        timestamp: Date.now()
-      }));
-    } catch(e) {}
-
-    // Step 2: Redirect to Safepay hosted checkout
-    const checkoutUrl = SAFEPAY_CONFIG.baseUrl + '/components'
-      + '?env=' + SAFEPAY_CONFIG.env
-      + '&beacon=' + tracker
-      + '&source=wakeel-ai'
-      + '&order_id=' + encodeURIComponent(orderId)
-      + '&redirect_url=' + encodeURIComponent(SAFEPAY_CONFIG.redirectUrl + '?payment=success&plan=' + pendingUpgradePlan)
-      + '&cancel_url=' + encodeURIComponent(SAFEPAY_CONFIG.redirectUrl + '?payment=cancelled');
-
-    window.location.href = checkoutUrl;
-
-  } catch(e) {
-    console.error('Safepay init error:', e);
-    btn.style.display = 'flex';
-    loader.style.display = 'none';
-
-    if (window.location.protocol === 'file:') {
-      showToast('Payment requires a live URL. Deploy to Vercel first, then test payments.', 'err');
-    } else {
-      showToast('Payment failed: ' + (e.message || 'Could not connect to Safepay'), 'err');
-    }
-  }
-}
-
-// Handle payment redirect — runs on page load
-function handlePaymentRedirect() {
-  const params = new URLSearchParams(window.location.search);
-  const paymentStatus = params.get('payment');
-  const planKey = params.get('plan');
-
-  if (!paymentStatus) return;
-
-  // Clean URL (remove query params)
-  window.history.replaceState({}, '', window.location.pathname);
-
-  if (paymentStatus === 'success' && planKey) {
-    const plan = PLAN_PRICES[planKey];
-    if (!plan) return;
-
-    // Upgrade will happen after auth loads — store intent
-    sessionStorage.setItem('wakeel_complete_upgrade', JSON.stringify({
-      planKey: planKey,
-      planName: plan.name
-    }));
-  } else if (paymentStatus === 'cancelled') {
-    setTimeout(() => showToast('Payment was cancelled', 'err'), 1000);
-  }
-}
-
-async function completeUpgradeAfterPayment() {
-  let upgradeData = null;
-  try {
-    const raw = sessionStorage.getItem('wakeel_complete_upgrade');
-    if (!raw) return;
-    upgradeData = JSON.parse(raw);
-    sessionStorage.removeItem('wakeel_complete_upgrade');
-    sessionStorage.removeItem('wakeel_pending_payment');
-  } catch(e) { return; }
-
-  if (!upgradeData || !currentUser.id) return;
-
-  const plan = PLAN_PRICES[upgradeData.planKey];
-  if (!plan) return;
-
-  // Map to base plan name for PLAN_LIMITS (annual and monthly get same limits)
-  const basePlanName = upgradeData.planKey.includes('pro') ? 'Professional' : 'Firm';
-
-  try {
-    if (sb) {
-      await sb.from('profiles').update({
-        plan: basePlanName,
-        updated_at: new Date().toISOString()
-      }).eq('id', currentUser.id);
-
-      await sb.auth.updateUser({ data: { plan: basePlanName } });
-    }
-
-    currentUser.plan = basePlanName;
-    document.getElementById('sb-plan').textContent = basePlanName;
-    updateUsageDisplay();
-    updatePlanButtons();
-    showToast('Payment successful! Welcome to ' + basePlanName + '!');
-  } catch(e) {
-    showToast('Payment received. Upgrading your plan...', 'err');
-    console.error('Post-payment upgrade error:', e);
-  }
-}
-
-// Run redirect check immediately
-handlePaymentRedirect();
 
 function updatePlanButtons() {
   const plan = currentUser.plan || 'Free Trial';
@@ -3216,9 +2843,6 @@ function updatePlanButtons() {
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-document.getElementById('upgrade-modal').addEventListener('click', e => {
-  if (e.target === document.getElementById('upgrade-modal')) closeModal('upgrade-modal');
-});
 document.getElementById('limit-modal').addEventListener('click', e => {
   if (e.target === document.getElementById('limit-modal')) closeModal('limit-modal');
 });
@@ -3361,7 +2985,7 @@ async function extractFromDocument() {
     const EXTRACT_URL = 'https://ininmjjxnemjyvqhrhup.supabase.co/functions/v1/extract-doc';
     const response = await fetch(EXTRACT_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({
         tool: activeTool,
         toolTitle: t.title,
@@ -3487,11 +3111,11 @@ async function saveProfile() {
       data: { full_name: name, bar_council_no: bar, initials, plan: currentUser.plan, city, specialisation: spec, firm_name: firm, hc_enrolment: hc, years_exp: exp }
     });
     try {
-      await sb.from('profiles').upsert({
-        id: currentUser.id, full_name: name, bar_council_no: bar, city,
+      await sb.from('profiles').update({
+        full_name: name, bar_council_no: bar, city,
         specialisation: spec, firm_name: firm, high_court: hc,
         years_experience: exp, initials, updated_at: new Date().toISOString()
-      });
+      }).eq('id', currentUser.id);
     } catch(e) {}
   }
 
@@ -3613,23 +3237,6 @@ function setLang(lang, btn) {
     sb.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session) {
         if (session.user.app_metadata?.provider === 'google') {
-          // Create profile row for new Google users
-          const { data: existingProfile } = await sb
-            .from('profiles').select('id').eq('id', session.user.id).single()
-            .catch(() => ({ data: null }));
-
-          if (!existingProfile) {
-            const rawName = session.user.user_metadata?.full_name ||
-                            session.user.user_metadata?.name ||
-                            session.user.email.split('@')[0];
-            const initials = rawName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-            await sb.from('profiles').upsert({
-              id: session.user.id, full_name: rawName,
-              initials, plan: 'Free Trial',
-              created_at: new Date().toISOString()
-            }).catch(() => {});
-          }
-
           if (document.getElementById('app').style.display !== 'block') {
             await loadUserProfile(session.user);
             enterApp(true);
