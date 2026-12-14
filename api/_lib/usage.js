@@ -3,7 +3,7 @@ const SUPABASE_URL = 'https://ininmjjxnemjyvqhrhup.supabase.co';
 // Publishable (anon) key: the same one the browser already uses.
 const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluaW5tamp4bmVtanl2cWhyaHVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NjE1NDQsImV4cCI6MjA4ODEzNzU0NH0.RQvFBJWBK5PgqviHGPLW5TBKw_YaIM15SYqaT8uWfGA';
 
-const PLAN_LIMITS = { 'Free Trial': 5, 'Professional': 60, 'Firm': 150 };
+const PLAN_LIMITS = { 'Free Trial': 5, 'Professional': 100, 'Firm': 150 }; // Professional = Monthly plan (100 documents)
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
