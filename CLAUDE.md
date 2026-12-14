@@ -156,3 +156,6 @@ checking Safepay's dashboard first.
 - No case citations from memory. No asserted facts the user did not supply.
 - `/api/generate` returns plain JSON (no SSE). Both AI endpoints require a signed-in user.
 - The Safepay checkout and the template fallback were removed. Run tests: `node --test tests/*.test.js`.
+- Home is the case flow (`case-home.js`): papers + explanation -> `/api/intake` (cheaper model) ->
+  lawyer picks documents -> `/api/generate`. A new document type must also be added to
+  `DOCUMENT_TYPES` in `api/intake.js`. Nothing counts against the plan until the lawyer confirms.

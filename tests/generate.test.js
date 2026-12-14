@@ -75,7 +75,7 @@ test('an AI revision counts as a document', async () => {
   const calls = mock({ used: 6 });
   const res = await call({ tool: '__refine__', fields: { currentDoc: '<div>x</div>', instruction: 'shorter' } });
   assert.equal(res.code, 429);
-  assert.ok(calls.some(c => c.url.includes('tool_type=neq.extract')));
+  assert.ok(calls.some(c => c.url.includes('tool_type=not.in.(extract,intake)')));
   assert.equal(aiCalls(calls).length, 0);
 });
 

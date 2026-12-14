@@ -41,14 +41,15 @@ function monthStart() {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
 }
 
+const INTAKE_MULTIPLIER = 3; // case discussions allowed per document of allowance
+
 // Records the use first and counts afterwards, so parallel requests cannot exceed the limit.
-// Returns a release() function that removes the record if generation fails.
-async function reserveUsage(userId, toolType) {
+// Returns a release() function that removes the record if the work fails.
+async function reserve(userId, toolType, filter, limitFor, message) {
   const id = encodeURIComponent(userId);
   const profile = await (await rest(`profiles?id=eq.${id}&select=plan`)).json();
   const plan = String(profile[0]?.plan || 'Free Trial').trim();
-  // Every draft, redraft and AI revision counts as one document.
-  const limit = PLAN_LIMITS[plan] || PLAN_LIMITS['Free Trial'];
+  const limit = limitFor(PLAN_LIMITS[plan] || PLAN_LIMITS['Free Trial']);
 
   const created = await (await rest('generation_logs', {
     method: 'POST',
@@ -60,15 +61,13 @@ async function reserveUsage(userId, toolType) {
     .catch(err => console.error('[pleader] Could not release usage row', rowId, err.message));
 
   try {
-    const counted = await rest(`generation_logs?user_id=eq.${id}&created_at=gte.${monthStart()}&tool_type=neq.extract&select=id`, {
+    const counted = await rest(`generation_logs?user_id=eq.${id}&created_at=gte.${monthStart()}&${filter}&select=id`, {
       method: 'HEAD',
       headers: { Prefer: 'count=exact' }
     });
     const used = Number((counted.headers.get('content-range') || '').split('/')[1]);
     if (!Number.isFinite(used)) throw new HttpError(503, 'Could not check your usage. Please try again.');
-    if (used > limit) {
-      throw new HttpError(429, `You have used all ${limit} documents on your plan this month.`);
-    }
+    if (used > limit) throw new HttpError(429, message(limit));
   } catch (err) {
     await release();
     throw err;
@@ -76,4 +75,12 @@ async function reserveUsage(userId, toolType) {
   return release;
 }
 
-module.exports = { HttpError, requireUser, reserveUsage };
+// Every draft, redraft and AI revision counts as one document.
+const reserveUsage = (userId, toolType) => reserve(userId, toolType, 'tool_type=not.in.(extract,intake)',
+  base => base, limit => `You have used all ${limit} documents on your plan this month.`);
+
+// Case discussions are not documents, but are capped to control cost.
+const reserveIntake = userId => reserve(userId, 'intake', 'tool_type=eq.intake',
+  base => base * INTAKE_MULTIPLIER, () => 'You have reached this month\'s limit for case discussions.');
+
+module.exports = { HttpError, requireUser, reserveUsage, reserveIntake };
