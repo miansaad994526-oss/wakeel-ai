@@ -1,4 +1,7 @@
 {
     "name": "wakeel-ai",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "dependencies": {
+        "@vercel/analytics": "^2.0.1"
+    }
 }
