@@ -3,7 +3,26 @@ const SUPABASE_URL = 'https://ininmjjxnemjyvqhrhup.supabase.co';
 // Publishable (anon) key: the same one the browser already uses.
 const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluaW5tamp4bmVtanl2cWhyaHVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NjE1NDQsImV4cCI6MjA4ODEzNzU0NH0.RQvFBJWBK5PgqviHGPLW5TBKw_YaIM15SYqaT8uWfGA';
 
-const PLAN_LIMITS = { 'Free Trial': 5, 'Professional': 100, 'Firm': 150 }; // Professional = Monthly plan (100 documents)
+// Each plan: documents allowed per window. 'Professional' is the stored name of the Monthly plan.
+// Firm is set by agreement; its limit is kept here until a firm record exists.
+const PLANS = {
+  'Free Trial': { limit: 5, window: 'month' },
+  'Weekly': { limit: 25, window: 'week' },
+  'Monthly': { limit: 100, window: 'month' },
+  'Professional': { limit: 100, window: 'month' },
+  'Ultra': { limit: 200, window: 'month' },
+  'Firm': { limit: 150, window: 'month' }
+};
+const PLAN_LIMITS = Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, v.limit]));
+
+function windowStart(window) {
+  const now = new Date();
+  if (window === 'week') {
+    const day = (now.getUTCDay() + 6) % 7; // Monday = 0
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day)).toISOString();
+  }
+  return monthStart();
+}
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -49,7 +68,8 @@ async function reserve(userId, toolType, filter, limitFor, message) {
   const id = encodeURIComponent(userId);
   const profile = await (await rest(`profiles?id=eq.${id}&select=plan`)).json();
   const plan = String(profile[0]?.plan || 'Free Trial').trim();
-  const limit = limitFor(PLAN_LIMITS[plan] || PLAN_LIMITS['Free Trial']);
+  const rule = PLANS[plan] || PLANS['Free Trial'];
+  const limit = limitFor(rule.limit);
 
   const created = await (await rest('generation_logs', {
     method: 'POST',
@@ -61,7 +81,7 @@ async function reserve(userId, toolType, filter, limitFor, message) {
     .catch(err => console.error('[pleader] Could not release usage row', rowId, err.message));
 
   try {
-    const counted = await rest(`generation_logs?user_id=eq.${id}&created_at=gte.${monthStart()}&${filter}&select=id`, {
+    const counted = await rest(`generation_logs?user_id=eq.${id}&created_at=gte.${windowStart(rule.window)}&${filter}&select=id`, {
       method: 'HEAD',
       headers: { Prefer: 'count=exact' }
     });

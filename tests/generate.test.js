@@ -102,3 +102,10 @@ test('missing service key: closed, no AI call', async () => {
   assert.equal(aiCalls(calls).length, 0);
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_test';
 });
+
+test('weekly plan counts the week, not the month', async () => {
+  const calls = mock({ plan: 'Weekly', used: 26 });
+  assert.equal((await call()).code, 429);
+  const counted = calls.find(c => c.method === 'HEAD').url;
+  assert.match(counted, /created_at=gte\.\d{4}-\d{2}-\d{2}T00:00:00\.000Z/);
+});

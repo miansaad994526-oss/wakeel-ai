@@ -2405,6 +2405,22 @@ function updateUsageDisplay() {
   if (dashUsage) dashUsage.textContent = used + ' / ' + limit;
 }
 
+
+/* Generated HTML is shown only after removing scripts, frames, event handlers and javascript: links. */
+function safeDocHTML(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = String(html || '');
+  tpl.content.querySelectorAll('script,iframe,object,embed,link,meta,base,form,style').forEach(n => n.remove());
+  tpl.content.querySelectorAll('*').forEach(el => {
+    for (const a of Array.from(el.attributes)) {
+      const v = a.value.replace(/\s/g, '').toLowerCase();
+      if (a.name.startsWith('on') || ((a.name === 'href' || a.name === 'src' || a.name === 'xlink:href') && v.startsWith('javascript:'))) el.removeAttribute(a.name);
+    }
+  });
+  const box = document.createElement('div');
+  box.appendChild(tpl.content.cloneNode(true));
+  return box.innerHTML;
+}
 async function authHeaders() {
   const { data } = await sb.auth.getSession();
   const token = data?.session?.access_token;
@@ -2505,7 +2521,7 @@ async function generate() {
     doc.className = 'out-doc' + (lang === 'ur' ? ' urdu' : '');
     const today2 = new Date().toLocaleDateString('en-PK', { day:'numeric', month:'long', year:'numeric' });
     const metaBar = '<div class="doc-meta-bar print-hide"><span>\ud83d\udcc4 ' + t.title + '</span><span>' + today2 + '</span><span style="margin-left:auto;color:var(--dim);font-size:10px;">AI Generated \u2014 Review before filing</span></div>';
-    doc.innerHTML = metaBar + html;
+    doc.innerHTML = metaBar + safeDocHTML(html);
     doc.style.display = 'block';
     // Scroll document panel to top
     const wsRightBody = document.querySelector('.ws-right-body');
@@ -2630,7 +2646,7 @@ function openSavedDoc(doc) {
   openTool(doc.tool_type);
   setTimeout(() => {
     const docEl = document.getElementById('ws-doc');
-    docEl.innerHTML = doc.html_content || '';
+    docEl.innerHTML = safeDocHTML(doc.html_content);
     docEl.style.display = 'block';
     docEl.className = 'out-doc' + (doc.lang === 'ur' ? ' urdu' : '');
     lastAutoSavedDocId = doc.id || null;
@@ -2720,7 +2736,7 @@ async function aiRefine() {
     if (!response.ok) throw new Error(data.error || 'Refine request failed (' + response.status + ')');
 
     const metaBar = doc.querySelector('.doc-meta-bar')?.outerHTML || '';
-    doc.innerHTML = metaBar + data.html;
+    doc.innerHTML = metaBar + safeDocHTML(data.html);
     monthlyGenCount += 1;
     updateUsageDisplay();
     showToast('✅ Document revised. 1 document used.');
