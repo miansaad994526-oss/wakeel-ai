@@ -103,4 +103,4 @@ const reserveUsage = (userId, toolType) => reserve(userId, toolType, 'tool_type=
 const reserveIntake = userId => reserve(userId, 'intake', 'tool_type=eq.intake',
   base => base * INTAKE_MULTIPLIER, () => 'You have reached this month\'s limit for case discussions.');
 
-module.exports = { HttpError, requireUser, reserveUsage, reserveIntake };
+module.exports = { HttpError, requireUser, rest, reserveUsage, reserveIntake };
