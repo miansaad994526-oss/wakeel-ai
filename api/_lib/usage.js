@@ -64,7 +64,35 @@ const INTAKE_MULTIPLIER = 3; // case discussions allowed per document of allowan
 
 // Records the use first and counts afterwards, so parallel requests cannot exceed the limit.
 // Returns a release() function that removes the record if the work fails.
-async function reserve(userId, toolType, filter, limitFor, message) {
+// Paid pay-as-you-go packs cover documents once the plan's allowance is used up.
+async function consumePack(userId) {
+  const id = encodeURIComponent(userId);
+  const now = encodeURIComponent(new Date().toISOString());
+  const packs = await (await rest(`payg_packs?user_id=eq.${id}&status=eq.paid&expires_at=gt.${now}&select=id,documents_used,documents_total&order=expires_at.asc`)).json();
+  if (!Array.isArray(packs)) return null;
+  for (const pack of packs) {
+    if (pack.documents_used >= pack.documents_total) continue;
+    // Conditional update: only succeeds if nobody else used this document at the same moment.
+    const updated = await (await rest(`payg_packs?id=eq.${encodeURIComponent(pack.id)}&documents_used=eq.${pack.documents_used}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ documents_used: pack.documents_used + 1 })
+    })).json();
+    if (updated.length) return pack.id;
+  }
+  return null;
+}
+
+async function refundPack(packId) {
+  const [pack] = await (await rest(`payg_packs?id=eq.${encodeURIComponent(packId)}&select=documents_used`)).json();
+  if (!pack || pack.documents_used < 1) return;
+  await rest(`payg_packs?id=eq.${encodeURIComponent(packId)}&documents_used=eq.${pack.documents_used}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ documents_used: pack.documents_used - 1 })
+  });
+}
+
+async function reserve(userId, toolType, filter, limitFor, message, usePacks = false) {
   const id = encodeURIComponent(userId);
   const profile = await (await rest(`profiles?id=eq.${id}&select=plan`)).json();
   const plan = String(profile[0]?.plan || 'Free Trial').trim();
@@ -77,8 +105,12 @@ async function reserve(userId, toolType, filter, limitFor, message) {
     body: JSON.stringify({ user_id: userId, tool_type: toolType })
   })).json();
   const rowId = created[0].id;
-  const release = () => rest(`generation_logs?id=eq.${rowId}`, { method: 'DELETE' })
-    .catch(err => console.error('[pleader] Could not release usage row', rowId, err.message));
+  let packId = null;
+  const release = async () => {
+    await rest(`generation_logs?id=eq.${rowId}`, { method: 'DELETE' })
+      .catch(err => console.error('[pleader] Could not release usage row', rowId, err.message));
+    if (packId) await refundPack(packId).catch(err => console.error('[pleader] Could not refund pack', packId, err.message));
+  };
 
   try {
     const counted = await rest(`generation_logs?user_id=eq.${id}&created_at=gte.${windowStart(rule.window)}&${filter}&select=id`, {
@@ -87,7 +119,10 @@ async function reserve(userId, toolType, filter, limitFor, message) {
     });
     const used = Number((counted.headers.get('content-range') || '').split('/')[1]);
     if (!Number.isFinite(used)) throw new HttpError(503, 'Could not check your usage. Please try again.');
-    if (used > limit) throw new HttpError(429, message(limit));
+    if (used > limit) {
+      packId = usePacks ? await consumePack(userId) : null;
+      if (!packId) throw new HttpError(429, message(limit));
+    }
   } catch (err) {
     await release();
     throw err;
@@ -97,7 +132,7 @@ async function reserve(userId, toolType, filter, limitFor, message) {
 
 // Every draft, redraft and AI revision counts as one document.
 const reserveUsage = (userId, toolType) => reserve(userId, toolType, 'tool_type=not.in.(extract,intake)',
-  base => base, limit => `You have used all ${limit} documents on your plan this month.`);
+  base => base, limit => `You have used all ${limit} documents on your plan this month.`, true);
 
 // Case discussions are not documents, but are capped to control cost.
 const reserveIntake = userId => reserve(userId, 'intake', 'tool_type=eq.intake',

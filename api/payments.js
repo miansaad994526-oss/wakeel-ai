@@ -33,7 +33,13 @@ async function safepay(path, options = {}) {
 }
 
 // Starts a payment: a Safepay tracker for this pack, and a short-lived auth token for the checkout page.
-async function createCheckout(user, packId) {
+// Only our own sites may receive the shopper after payment.
+function returnBase(origin) {
+  const fallback = 'https://wakeel-ai-beige.vercel.app';
+  return typeof origin === 'string' && /^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(origin) ? origin : fallback;
+}
+
+async function createCheckout(user, packId, origin) {
   const pack = PACKS[packId];
   if (!pack) throw new HttpError(400, 'Unknown pack.');
   const { publicKey, secret } = safepayKeys();
@@ -85,6 +91,8 @@ async function createCheckout(user, packId) {
   url.searchParams.set('tbt', tbt);
   url.searchParams.set('environment', 'sandbox');
   url.searchParams.set('source', 'hosted');
+  url.searchParams.set('redirect_url', `${returnBase(origin)}/?payment=return`);
+  url.searchParams.set('cancel_url', `${returnBase(origin)}/?payment=cancelled`);
   return { pack_id: packRow.id, tracker: token, checkout_url: url.toString() };
 }
 
@@ -117,7 +125,7 @@ module.exports = async function handler(req, res) {
     if (req.method !== 'POST') return reply(405, { error: 'Method not allowed.' });
     const user = await requireUser(req);
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    if (body.action === 'create') return reply(200, await createCheckout(user, body.pack));
+    if (body.action === 'create') return reply(200, await createCheckout(user, body.pack, body.origin));
     if (body.action === 'confirm') return reply(200, await confirmPayment(user, body.tracker));
     return reply(400, { error: 'Unknown action.' });
   } catch (err) {
