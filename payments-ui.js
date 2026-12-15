@@ -59,6 +59,25 @@
     }
   }
 
+  // Weekly, Monthly or Ultra: starts a Safepay subscription. The plan changes only when Safepay's webhook confirms payment.
+  async function buySubscription(plan) {
+    if (typeof currentUser === 'undefined' || !currentUser || !currentUser.id) { showAuth('register'); return; }
+    try {
+      const headers = await authHeaders();
+      const res = await fetch('/api/subscriptions', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ plan, origin: window.location.origin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not start the subscription. Please try again.');
+      window.location.href = data.checkout_url;
+    } catch (err) {
+      showToast(err.message, 'err');
+    }
+  }
+
+  window.buySubscription = buySubscription;
   window.buyPack = buyPack;
   setTimeout(finishPayment, 1500);
 })();

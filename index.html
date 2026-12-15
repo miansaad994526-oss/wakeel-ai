@@ -2987,9 +2987,10 @@ function toggleBillingPeriod() {
 }
 
 function openUpgrade(planKey) {
+  if (planKey === 'pro' || planKey === 'pro-annual') { buySubscription('Monthly'); return; }
   const plan = PLAN_PRICES[planKey];
   if (!plan) return;
-  alert('Online payment is being set up. To move to the ' + plan.name + ' plan, email miansaad994526@gmail.com from your registered address.');
+  alert('Firm plans are arranged directly. Email miansaad994526@gmail.com from your registered address.');
 }
 
 function updatePlanButtons() {
