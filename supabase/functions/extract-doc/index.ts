@@ -8,7 +8,8 @@ const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 const MODEL = 'claude-sonnet-5-5';
-const PLAN_LIMITS: Record<string, number> = { 'Free Trial': 5, 'Professional': 60, 'Firm': 150 };
+// Documents per month, matching api/_lib/usage.js. Weekly plans are counted monthly here, so their uploads are capped at the monthly figure.
+const PLAN_LIMITS: Record<string, number> = { 'Free Trial': 5, 'Weekly': 25, 'Monthly': 100, 'Professional': 100, 'Ultra': 200, 'Firm': 150 };
 const EXTRACT_MULTIPLIER = 3; // uploads read per document of allowance
 const MAX_BODY_CHARS = 6_000_000;
 
